@@ -30,8 +30,11 @@
     }
   }
 
-  /* ---------- Audio & Speech ---------- */
+  /* ---------- Audio Player (Real Neural MP3) ---------- */
   let audioCtx = null;
+  let currentAudio = null;
+  let currentAudioBtn = null;
+
   function playTone(freq = 520, duration = 0.08, type = 'sine') {
     if (!state.sound) return;
     try {
@@ -51,13 +54,30 @@
     }
   }
 
-  function speakText(text) {
-    if (!state.sound || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = 1.02;
-    window.speechSynthesis.speak(u);
+  function stopVoice() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+    if (currentAudioBtn) {
+      currentAudioBtn.classList.remove('is-playing');
+      currentAudioBtn = null;
+    }
+  }
+
+  function playVoice(src, btn) {
+    if (!state.sound || !src) return;
+    const sameBtn = currentAudioBtn === btn && currentAudio && !currentAudio.paused;
+    stopVoice();
+    if (sameBtn) return;
+    const audio = new Audio(src);
+    currentAudio = audio;
+    currentAudioBtn = btn || null;
+    if (btn) btn.classList.add('is-playing');
+    audio.addEventListener('ended', stopVoice);
+    audio.addEventListener('error', stopVoice);
+    audio.play().catch(() => stopVoice());
   }
 
   /* ---------- Theme & Sound Toggles ---------- */
@@ -87,14 +107,14 @@
 
   soundBtn.addEventListener('click', () => {
     state.sound = !state.sound;
-    if (!state.sound && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (!state.sound) stopVoice();
     applySoundUI();
     saveState();
     if (state.sound) playTone(560, 0.07);
   });
 
   document.querySelectorAll('.speak-btn').forEach(btn => {
-    btn.addEventListener('click', () => speakText(btn.dataset.speak || ''));
+    btn.addEventListener('click', () => playVoice(btn.dataset.audio || '', btn));
   });
 
   /* ---------- Scroll Progress & Nav ---------- */
