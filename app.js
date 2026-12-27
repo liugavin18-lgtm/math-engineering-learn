@@ -1,4 +1,5 @@
 (() => {
+  const el = id => document.getElementById(id);
   const STORAGE_KEY = 'math-engineering-progress-v1';
 
   const defaultState = {
@@ -365,7 +366,6 @@
   renderExamples();
 
   /* ---------- Sandbox A: Construction Simulator ---------- */
-  const el = id => document.getElementById(id);
   const daysAEl = el('daysA');
   const daysBEl = el('daysB');
   const daysCEl = el('daysC');
