@@ -184,6 +184,186 @@
     return `${num / g}/${den / g}`;
   }
 
+  /* ---------- Lesson 1: Formula Triangle ---------- */
+  const triMap = {
+    W: '盖住 W → <strong>W = E × T</strong>（工作总量 = 工作效率 × 时间）',
+    E: '盖住 E → <strong>E = W ÷ T</strong>（工作效率 = 总量 ÷ 时间；总量=1 时即 1/T）',
+    T: '盖住 T → <strong>T = W ÷ E</strong>（工作时间 = 总量 ÷ 效率）'
+  };
+  document.querySelectorAll('#formulaTri .tri-hit').forEach(g => {
+    g.addEventListener('click', () => {
+      el('triFormulaOut').innerHTML = triMap[g.dataset.tri];
+      playTone(620, 0.05);
+    });
+  });
+
+  /* ---------- Lesson 2: Warmup Drills ---------- */
+  const warmups = [
+    { q: '1. 甲单独修完一条路需要 8 天，他每天修这条路的几分之几？', a: '答案：<strong>1/8</strong>。把整条路看成单位“1”，每天完成 1 ÷ 8 = 1/8。' },
+    { q: '2. 乙每小时能打完一份稿件的 1/5，单独打完这份稿件要几小时？', a: '答案：<strong>5 小时</strong>。时间 = 总量 ÷ 效率 = 1 ÷ (1/5) = 5 小时。' },
+    { q: '3. 甲 6 天完工、乙 3 天完工，两人合作 1 天能完成总量的几分之几？', a: '答案：<strong>1/2</strong>。效率和 = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2。' }
+  ];
+  el('warmupGrid').innerHTML = warmups.map((w, i) => `
+    <div class="warmup-item">
+      <p>${w.q}</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-wi="${i}">看答案与解析</button>
+      <div class="warmup-ans" id="wa-${i}" hidden>${w.a}</div>
+    </div>
+  `).join('');
+  el('warmupGrid').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = el(`wa-${btn.dataset.wi}`);
+      box.hidden = !box.hidden;
+      btn.textContent = box.hidden ? '看答案与解析' : '收起答案';
+      playTone(540, 0.05);
+    });
+  });
+
+  /* ---------- Lesson 3: 6 Classic Worked Examples ---------- */
+  const workedExamples = [
+    {
+      tab: '例1 基础合作',
+      title: '例题 1（基础合作型）',
+      problem: '修一条公路，甲队单独修需要 6 天完成，乙队单独修需要 12 天完成。两队合作，几天可以修完？',
+      steps: [
+        '<strong>审题设总量：</strong>题目没给公路有多长，统一把整条路设为单位 <code>1</code>。',
+        '<strong>分别写效率：</strong>甲每天修 <code>1/6</code>，乙每天修 <code>1/12</code>。',
+        '<strong>算合作效率：</strong>两队一起干，每天完成 <code>1/6 + 1/12 = 2/12 + 1/12 = 3/12 = 1/4</code>。',
+        '<strong>求总时间：</strong><code>T = W ÷ E = 1 ÷ (1/4) = 4</code>（天）。答：两队合作 <strong>4 天</strong>修完。'
+      ],
+      trap: '易错提醒：绝对不能把天数相加（6 + 12 = 18），人越多应该越快，相加的是<strong>效率</strong>！',
+      pq: '举一反三：甲独做 4 天完成，乙独做 12 天完成，合作几天完成？',
+      popts: ['3 天', '4 天', '8 天', '16 天'],
+      pans: 0,
+      pexp: '效率和 = 1/4 + 1/12 = 4/12 = 1/3，合作需要 1 ÷ (1/3) = 3 天。'
+    },
+    {
+      tab: '例2 先做后合',
+      title: '例题 2（先做后合型）',
+      problem: '一项工程，甲独做 12 天完成，乙独做 18 天完成。甲先做 2 天，然后甲乙合作，还要几天完成？',
+      steps: [
+        '<strong>设总量并算效率：</strong>设总量为单位 <code>1</code>，甲效率 <code>1/12</code>，乙效率 <code>1/18</code>。',
+        '<strong>先扣掉甲已完成的部分：</strong>甲 2 天完成 <code>2 × 1/12 = 1/6</code>，剩余工作量 = <code>1 − 1/6 = 5/6</code>。',
+        '<strong>再算合作效率：</strong><code>1/12 + 1/18 = 3/36 + 2/36 = 5/36</code>。',
+        '<strong>剩余 ÷ 合作效率：</strong><code>(5/6) ÷ (5/36) = (5/6) × (36/5) = 6</code>（天）。答：还要 <strong>6 天</strong>完成。'
+      ],
+      trap: '易错提醒：看清题目问的是“<strong>还要</strong>几天”（6 天）还是“<strong>一共</strong>用了几天”（2 + 6 = 8 天）！',
+      pq: '举一反三：甲 10 天、乙 15 天，甲先做 4 天后甲乙合作，还要几天？',
+      popts: ['3 天', '3.6 天', '4 天', '6 天'],
+      pans: 1,
+      pexp: '剩 1 − 4/10 = 3/5；合作效率 1/10 + 1/15 = 1/6；还要 (3/5) ÷ (1/6) = 18/5 = 3.6 天。'
+    },
+    {
+      tab: '例3 中途请假',
+      title: '例题 3（中途请假 / 退出型）',
+      problem: '甲独做 10 天完成，乙独做 15 天完成。两人合作期间，甲请假 2 天（乙一直没歇），完成任务一共用了几天？',
+      steps: [
+        '<strong>画时间线找各自干了几天：</strong>设一共用了 <code>x</code> 天，那么乙干满 <code>x</code> 天，甲只干了 <code>(x − 2)</code> 天。',
+        '<strong>按“甲工作量 + 乙工作量 = 1”列方程：</strong><code>(x − 2)/10 + x/15 = 1</code>。',
+        '<strong>去分母（两边同乘 LCM=30）：</strong><code>3(x − 2) + 2x = 30</code> → <code>5x − 6 = 30</code> → <code>5x = 36</code>。',
+        '<strong>求解并检验：</strong><code>x = 7.2</code>（天）。检验：甲干 5.2 天做 0.52，乙干 7.2 天做 0.48，合计刚好 = 1！'
+      ],
+      trap: '巧解思路（补缺法）：甲请假 2 天相当于少干了 <code>2/10</code>，把它补回到总量变成 <code>1 + 2/10 = 1.2</code>，再除以合作效率 <code>1/6</code>，直接得 <code>7.2</code> 天！',
+      pq: '举一反三：甲 6 天、乙 12 天，合作中乙请假 3 天，一共用了几天？',
+      popts: ['4 天', '4.5 天', '5 天', '6 天'],
+      pans: 2,
+      pexp: '补缺法：(1 + 3/12) ÷ (1/6 + 1/12) = (5/4) ÷ (1/4) = 5 天。'
+    },
+    {
+      tab: '例4 交替轮流',
+      title: '例题 4（按周期交替施工型）',
+      problem: '一项工作，甲独做 8 小时完成，乙独做 12 小时完成。如果按“甲做 1 小时、乙做 1 小时”的顺序轮流做，一共要几小时？',
+      steps: [
+        '<strong>最小公倍数设整数总量（防通分出错）：</strong>取 8 和 12 的 LCM = <code>24</code> 份。则甲每小时 <code>3</code> 份，乙每小时 <code>2</code> 份。',
+        '<strong>算 1 个周期的工作量：</strong>每 2 小时（甲 1h + 乙 1h）完成 <code>3 + 2 = 5</code> 份。',
+        '<strong>走完整数个周期：</strong><code>24 ÷ 5 = 4</code> 个周期……余 <code>4</code> 份。4 个周期 = <code>4 × 2 = 8</code> 小时，还剩 <code>4</code> 份。',
+        '<strong>按顺序收尾：</strong>第 9 小时轮到甲，甲 1 小时做 <code>3</code> 份，还剩 <code>1</code> 份；接下来乙只需 <code>1 ÷ 2 = 0.5</code> 小时。合计 <code>8 + 1 + 0.5 = 9.5</code> 小时！'
+      ],
+      trap: '易错提醒：绝对不能直接 <code>24 ÷ 5 × 2 = 9.6</code> 小时！因为最后剩的活按先后顺序收尾，不是两人平均干的！',
+      pq: '举一反三：甲 6h、乙 12h 轮流各做 1h，一共需要几小时？',
+      popts: ['7.5 小时', '8 小时', '8.5 小时', '9 小时'],
+      pans: 1,
+      pexp: 'LCM=12：甲 2 份/h，乙 1 份/h，每 2h 做 3 份。12 ÷ 3 = 4 个完整周期，刚好 4 × 2 = 8 小时完工！'
+    },
+    {
+      tab: '例5 进排水',
+      title: '例题 5（进排水反向抵消型）',
+      problem: '一个水池，单开进水管 4 小时注满，单开出水管 6 小时放空。如果同时打开进水管和出水管，空池几小时能注满？',
+      steps: [
+        '<strong>区分正负效率：</strong>把满池水量设为 <code>1</code>，进水效率为 <code>+1/4</code>，排水效率为 <code>−1/6</code>。',
+        '<strong>检查净效率是否为正：</strong><code>1/4 − 1/6 = 3/12 − 2/12 = 1/12 &gt; 0</code>（可以注满！）。',
+        '<strong>求注满时间：</strong><code>T = 1 ÷ (1/12) = 12</code>（小时）。答：同时开 <strong>12 小时</strong>注满。'
+      ],
+      trap: '易错提醒：如果题目把数字反过来（进水 6h、排水 4h），净效率为负，答案是“<strong>永远注不满</strong>”！',
+      pq: '举一反三：进水管 3 小时注满，出水管 6 小时放空，同时打开空池几小时注满？',
+      popts: ['2 小时', '4.5 小时', '6 小时', '9 小时'],
+      pans: 2,
+      pexp: '净效率 = 1/3 − 1/6 = 1/6，故需要 6 小时。'
+    },
+    {
+      tab: '例6 两两合作',
+      title: '例题 6（两两合作 · 压轴母题）',
+      problem: '甲乙合作 6 天完成，乙丙合作 10 天完成，甲丙合作 15 天完成。现在甲、乙、丙三人同时合作，需要几天完成？',
+      steps: [
+        '<strong>写出三组两两效率和：</strong>甲+乙 = <code>1/6</code>，乙+丙 = <code>1/10</code>，甲+丙 = <code>1/15</code>。',
+        '<strong>整体打包相加：</strong><code>(甲+乙) + (乙+丙) + (甲+丙) = 2(甲+乙+丙)</code>，右边 = <code>1/6 + 1/10 + 1/15 = (5+3+2)/30 = 10/30 = 1/3</code>。',
+        '<strong>除以 2 得三人效率和：</strong><code>甲+乙+丙 = (1/3) ÷ 2 = 1/6</code>。',
+        '<strong>求三人合作时间：</strong><code>1 ÷ (1/6) = 6</code>（天）。答：三人合作 <strong>6 天</strong>完成！'
+      ],
+      trap: '技巧点拨：根本不用单独把甲、乙、丙各自效率求出来，<strong>整体打包除以 2</strong> 是初中压轴题最经典的高手思维！',
+      pq: '举一反三：甲乙 4 天、乙丙 6 天、甲丙 12 天，三人合作几天完成？',
+      popts: ['2 天', '3 天', '4 天', '6 天'],
+      pans: 2,
+      pexp: '2(甲+乙+丙) = 1/4 + 1/6 + 1/12 = (3+2+1)/12 = 1/2 → 三人效率和 = 1/4 → 需 4 天。'
+    }
+  ];
+
+  let exIdx = 0;
+  function renderExamples() {
+    el('exampleTabs').innerHTML = workedExamples.map((e, i) => `
+      <button type="button" class="pill ${i === exIdx ? 'active' : ''}" data-ei="${i}">${e.tab}</button>
+    `).join('');
+    el('exampleTabs').querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        exIdx = Number(b.dataset.ei);
+        playTone(580, 0.05);
+        renderExamples();
+      });
+    });
+
+    const ex = workedExamples[exIdx];
+    el('exampleBody').innerHTML = `
+      <div class="ex-problem"><strong>${ex.title}</strong>${ex.problem}</div>
+      <div class="ex-board">
+        <h4>老师黑板分步板书</h4>
+        <ol class="ex-steps">${ex.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      </div>
+      <div class="ex-trap">${ex.trap}</div>
+      <div class="ex-practice">
+        <h4>动手检验 · 举一反三</h4>
+        <div>${ex.pq}</div>
+        <div class="ex-opts">${ex.popts.map((o, idx) => `<button type="button" class="ex-opt-btn" data-pi="${idx}">${String.fromCharCode(65 + idx)}. ${o}</button>`).join('')}</div>
+        <div class="ex-pf" id="exPf"></div>
+      </div>
+    `;
+
+    el('exampleBody').querySelectorAll('.ex-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pi = Number(btn.dataset.pi);
+        el('exampleBody').querySelectorAll('.ex-opt-btn').forEach((x, idx) => {
+          x.classList.remove('correct', 'wrong');
+          if (idx === ex.pans) x.classList.add('correct');
+          else if (idx === pi) x.classList.add('wrong');
+        });
+        const pf = el('exPf');
+        pf.style.color = pi === ex.pans ? 'var(--success)' : 'var(--danger)';
+        pf.textContent = `${pi === ex.pans ? '太棒了，完全掌握！' : '差一点，看解析：'}${ex.pexp}`;
+        playTone(pi === ex.pans ? 720 : 280, 0.09);
+      });
+    });
+  }
+  renderExamples();
+
   /* ---------- Sandbox A: Construction Simulator ---------- */
   const el = id => document.getElementById(id);
   const daysAEl = el('daysA');

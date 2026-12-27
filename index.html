@@ -22,11 +22,12 @@
       </a>
       <nav class="step-nav" aria-label="学习阶段">
         <a href="#intro" data-section="intro">① 介绍</a>
-        <a href="#principles" data-section="principles">② 原理</a>
-        <a href="#deepdive" data-section="deepdive">③ 深挖</a>
-        <a href="#compare" data-section="compare">④ 对比</a>
-        <a href="#quiz" data-section="quiz">⑤ 测验</a>
-        <a href="#guide" data-section="guide">⑥ 建议</a>
+        <a href="#lesson" data-section="lesson">② 精讲与例题</a>
+        <a href="#principles" data-section="principles">③ 互动沙盒</a>
+        <a href="#deepdive" data-section="deepdive">④ 易错坑</a>
+        <a href="#compare" data-section="compare">⑤ 三法对比</a>
+        <a href="#quiz" data-section="quiz">⑥ 测验</a>
+        <a href="#guide" data-section="guide">⑦ 建议</a>
       </nav>
       <div class="topbar-actions">
         <button id="soundToggle" class="icon-btn" type="button" title="音效与朗读开关" aria-label="音效与朗读开关">🔊</button>
@@ -98,10 +99,75 @@
       </div>
     </section>
 
-    <!-- ② 原理 + 两大互动沙盒 -->
+    <!-- ② 零基础精讲与 6 大例题 -->
+    <section id="lesson" class="section alt-bg">
+      <div class="container">
+        <div class="stage-badge">第 2 步 · 零基础教材级精讲与例题</div>
+        <div class="section-head">
+          <h2>没学过也没关系：3 课彻底掌握工程问题</h2>
+          <p class="muted">先打牢概念，再跟老师一步步拆完 6 道必考母题，每道题末尾都能当场“举一反三”练手。</p>
+        </div>
+
+        <!-- 第 1 课：三量 + 公式三角形 -->
+        <div class="lesson-row">
+          <div class="card">
+            <span class="tag">第 1 课</span>
+            <h3 style="margin:6px 0 8px">什么是工程问题？先认识 3 个朋友</h3>
+            <p class="muted" style="margin-bottom:10px">修路、打字、注水、刷墙、做手抄报……只要涉及<strong>“干多少活、干得快不快、干了多久”</strong>，全都是工程问题！</p>
+            <ul class="lesson-list">
+              <li><strong>工作总量 (W)：</strong>一共要完成多少任务。例：修 1 条路、写 1 份报告。没有给出具体数字时，统一设为<strong>单位“1”</strong>。</li>
+              <li><strong>工作效率 (E)：</strong><strong>单位时间内</strong>完成的量。例：每天修 1/6 条路、每小时注 1/4 池水。</li>
+              <li><strong>工作时间 (T)：</strong>干完活花了多久。例：6 天、4 小时。</li>
+            </ul>
+            <p class="insight-strip" style="margin-top:10px"><strong>黄金转换：</strong>已知单独干完需要 <code>a</code> 天，那么每天完成的工作效率就是 <code>1/a</code>（互为倒数！）。</p>
+          </div>
+
+          <div class="card tri-card">
+            <h3 style="margin:0 0 8px">公式记忆三角形（点击任意一格高亮公式）</h3>
+            <svg id="formulaTri" viewBox="0 0 320 210" class="tri-svg" role="img" aria-label="WET公式三角形">
+              <polygon points="160,18 28,188 292,188" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round"/>
+              <line x1="94" y1="104" x2="226" y2="104" stroke="var(--primary)" stroke-width="2.5"/>
+              <line x1="160" y1="104" x2="160" y2="188" stroke="var(--primary)" stroke-width="2.5"/>
+              <g class="tri-hit" data-tri="W"><circle cx="160" cy="68" r="26" fill="var(--primary)"/><text x="160" y="75" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">W</text></g>
+              <g class="tri-hit" data-tri="E"><circle cx="110" cy="148" r="26" fill="var(--team-b)"/><text x="110" y="155" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">E</text></g>
+              <g class="tri-hit" data-tri="T"><circle cx="210" cy="148" r="26" fill="var(--team-c)"/><text x="210" y="155" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">T</text></g>
+              <text x="160" y="154" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="800">×</text>
+            </svg>
+            <div id="triFormulaOut" class="formula-box" style="margin-top:8px">点击上方 W / E / T，看看“盖住谁就求谁”</div>
+          </div>
+        </div>
+
+        <!-- 第 2 课：即时口答热身 -->
+        <div class="card warmup-card">
+          <div class="card-head">
+            <div>
+              <span class="tag tag-cyan">第 2 课</span>
+              <h3 style="margin:4px 0 0">效率与时间转化 · 3 道口答热身</h3>
+            </div>
+            <span class="muted">先自己想，再点按钮看答案</span>
+          </div>
+          <div class="warmup-grid" id="warmupGrid"></div>
+        </div>
+
+        <!-- 第 3 课：6 大典型母题黑板精讲 -->
+        <div class="card examples-card">
+          <div class="card-head">
+            <div>
+              <span class="tag">第 3 课</span>
+              <h3 style="margin:4px 0 0">6 大必考母题 · 黑板级完整精讲（含举一反三）</h3>
+            </div>
+            <span class="muted">从基础到压轴，每题都有完整板书 + 即时小练</span>
+          </div>
+          <div class="example-tabs" id="exampleTabs"></div>
+          <div id="exampleBody" class="example-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 原理 + 两大互动沙盒 -->
     <section id="principles" class="section">
       <div class="container">
-        <div class="stage-badge">第 2 步 · 原理与互动沙盒</div>
+        <div class="stage-badge">第 3 步 · 原理与互动沙盒</div>
         <div class="section-head">
           <h2>公理推导与“类 Flash”实时模拟</h2>
           <p class="muted">先看三步底层逻辑，再亲手拖动滑块——所有图表与下方代数方程会<strong>同步实时变化</strong>。</p>
@@ -306,10 +372,10 @@
       </div>
     </section>
 
-    <!-- ③ 深挖 -->
+    <!-- ④ 深挖 -->
     <section id="deepdive" class="section alt-bg">
       <div class="container">
-        <div class="stage-badge">第 3 步 · 深挖易错点</div>
+        <div class="stage-badge">第 4 步 · 深挖易错点</div>
         <div class="section-head">
           <h2>初中生最容易踩的 4 个“坑”</h2>
           <p class="muted">看懂左边为什么错、右边怎么改，考试至少多拿 10 分。</p>
@@ -380,10 +446,10 @@
       </div>
     </section>
 
-    <!-- ④ 对比 -->
+    <!-- ⑤ 对比 -->
     <section id="compare" class="section">
       <div class="container">
-        <div class="stage-badge">第 4 步 · 解题方法对比</div>
+        <div class="stage-badge">第 5 步 · 解题方法对比</div>
         <div class="section-head">
           <h2>同一道母题，三种方法任你挑</h2>
           <p class="muted">母题：一项工程，甲独做 12 天完成，乙独做 18 天完成。甲先做 2 天，然后甲乙合作，还要几天完成？</p>
@@ -432,10 +498,10 @@
       </div>
     </section>
 
-    <!-- ⑤ 测验 + 错题本 -->
+    <!-- ⑥ 测验 + 错题本 -->
     <section id="quiz" class="section alt-bg">
       <div class="container">
-        <div class="stage-badge">第 5 步 · 分层测验与错题巩固</div>
+        <div class="stage-badge">第 6 步 · 分层测验与错题巩固</div>
         <div class="section-head">
           <h2>检验你的实战力</h2>
           <p class="muted">答错的题会自动收进“错题本”，随时回来重刷直到全部消灭。</p>
@@ -466,10 +532,10 @@
       </div>
     </section>
 
-    <!-- ⑥ 建议 -->
+    <!-- ⑦ 建议 -->
     <section id="guide" class="section">
       <div class="container">
-        <div class="stage-badge">第 6 步 · 实战建议与检查清单</div>
+        <div class="stage-badge">第 7 步 · 实战建议与检查清单</div>
         <div class="section-head">
           <h2>考场 4 步稳赢清单</h2>
           <p class="muted">每做一道工程问题，打一遍勾，准确率肉眼可见地上升。</p>

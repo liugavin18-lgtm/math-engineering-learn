@@ -468,6 +468,113 @@ body {
   border-left: 4px solid var(--primary);
 }
 
+/* Lesson & Worked Examples */
+.lesson-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.lesson-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+}
+.lesson-list li { margin-bottom: 7px; }
+
+.tri-svg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+.tri-hit { cursor: pointer; transition: transform 0.15s; }
+.tri-hit:hover { opacity: 0.9; }
+
+.warmup-card, .examples-card { margin-bottom: 18px; }
+
+.warmup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.warmup-item {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px;
+  background: var(--surface-alt);
+}
+.warmup-item p { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.warmup-ans {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  font-size: 13px;
+}
+
+.example-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.example-body {
+  display: grid;
+  gap: 14px;
+}
+
+.ex-problem {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  font-size: 15px;
+}
+.ex-problem strong { display: block; margin-bottom: 4px; color: var(--primary); }
+
+.ex-board {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--surface-alt);
+}
+.ex-board h4 { margin: 0 0 10px; font-size: 14.5px; }
+.ex-steps { margin: 0; padding-left: 20px; font-size: 14px; }
+.ex-steps li { margin-bottom: 7px; line-height: 1.65; }
+
+.ex-trap {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--team-c) 12%, transparent);
+  border-left: 4px solid var(--team-c);
+  font-size: 13.5px;
+}
+
+.ex-practice {
+  border: 1.5px dashed var(--primary);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+}
+.ex-practice h4 { margin: 0 0 8px; font-size: 14.5px; color: var(--primary); }
+.ex-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ex-opt-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ex-opt-btn.correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); }
+.ex-opt-btn.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.ex-pf { margin-top: 8px; font-size: 13.5px; font-weight: 600; }
+
+@media (max-width: 920px) {
+  .lesson-row, .warmup-grid { grid-template-columns: 1fr; }
+}
+
 /* Axioms */
 .axiom-grid {
   display: grid;
