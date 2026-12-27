@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工程问题 · 初中数学可视化互动工坊</title>
+  <meta name="description" content="专为初中生打造的工程问题互动学习网站：用甘特图、累积曲线、面积切割、线段图与进排水沙盒，真正看懂单位“1”与方程。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#intro" class="brand">
+        <span class="brand-mark" aria-hidden="true">1</span>
+        <span class="brand-text">
+          <strong>工程问题工坊</strong>
+          <small>初中数学 · 可视化互动</small>
+        </span>
+      </a>
+      <nav class="step-nav" aria-label="学习阶段">
+        <a href="#intro" data-section="intro">① 介绍</a>
+        <a href="#principles" data-section="principles">② 原理</a>
+        <a href="#deepdive" data-section="deepdive">③ 深挖</a>
+        <a href="#compare" data-section="compare">④ 对比</a>
+        <a href="#quiz" data-section="quiz">⑤ 测验</a>
+        <a href="#guide" data-section="guide">⑥ 建议</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" title="音效与朗读开关" aria-label="音效与朗读开关">🔊</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="切换深浅主题" aria-label="切换深浅主题">🌙</button>
+      </div>
+    </div>
+    <div class="progress-rail"><div id="scrollProgress" class="progress-fill"></div></div>
+  </header>
+
+  <main>
+    <!-- ① 介绍 -->
+    <section id="intro" class="section hero-section">
+      <div class="container">
+        <div class="stage-badge">第 1 步 · 介绍与直觉</div>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>把抽象的“工程问题”，<br />变成一眼看懂的<span class="accent">施工动画</span></h1>
+            <p class="lead">
+              为什么题目不告诉你一条路有多长，却还能算出甲乙合作要几天？<br />
+              拖动滑块、播放甘特图、观察面积切割与进排水水位——边玩边把“单位 1”和列方程一次打通。
+            </p>
+            <div class="hero-cta">
+              <a href="#principles" class="btn btn-primary">进入互动沙盒</a>
+              <button type="button" class="btn btn-ghost speak-btn" data-speak="欢迎来到初中数学工程问题互动工坊。其实工程问题只需要记住一个核心公式：工作总量等于工作效率乘以时间。把整项工程看作单位一，所有分数就立刻变得直观啦！">🔊 听 15 秒导学</button>
+            </div>
+            <div class="core-cards">
+              <div class="mini-card">
+                <span class="mini-symbol">W</span>
+                <div>
+                  <strong>工作总量</strong>
+                  <small>常设为“单位 1”</small>
+                </div>
+              </div>
+              <div class="mini-card">
+                <span class="mini-symbol">E</span>
+                <div>
+                  <strong>工作效率</strong>
+                  <small>每天完成 1/a</small>
+                </div>
+              </div>
+              <div class="mini-card">
+                <span class="mini-symbol">T</span>
+                <div>
+                  <strong>工作时间</strong>
+                  <small>T = W ÷ E</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual card">
+            <div class="card-head">
+              <h3>小实验：总量到底设为多少才不影响答案？</h3>
+              <span class="tag">互动验证</span>
+            </div>
+            <p class="muted">题目：甲单独修一条路要 6 天，乙单独修要 3 天，两人合作要几天？点击按钮切换“假设的路长”：</p>
+            <div class="unit-switcher" role="group" aria-label="切换假设总工作量">
+              <button class="pill active" data-total="1">设为 1（单位 1）</button>
+              <button class="pill" data-total="6">设为 6 km</button>
+              <button class="pill" data-total="24">设为 24 km</button>
+              <button class="pill" data-total="120">设为 120 km</button>
+            </div>
+            <div id="unitDemoBoard" class="unit-board"></div>
+            <div class="insight-strip">
+              <strong>发现规律：</strong>不管道路实际多长，分子和分母都会把“路长”约分掉！所以<strong>直接设为 1 最省事</strong>。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 原理 + 两大互动沙盒 -->
+    <section id="principles" class="section">
+      <div class="container">
+        <div class="stage-badge">第 2 步 · 原理与互动沙盒</div>
+        <div class="section-head">
+          <h2>公理推导与“类 Flash”实时模拟</h2>
+          <p class="muted">先看三步底层逻辑，再亲手拖动滑块——所有图表与下方代数方程会<strong>同步实时变化</strong>。</p>
+        </div>
+
+        <div class="axiom-grid">
+          <article class="card axiom-card">
+            <div class="axiom-num">01</div>
+            <h3>核心公式：W = E × T</h3>
+            <p>它和行程问题的“路程 = 速度 × 时间”是同一个结构。只要总量固定，<strong>效率与时间成反比</strong>。</p>
+            <div class="formula-box">E = W ÷ T &nbsp;|&nbsp; T = W ÷ E</div>
+            <button type="button" class="text-link speak-btn" data-speak="第一条核心公式，工作总量等于工作效率乘以时间。把总量固定为单位一，工作效率就是时间的倒数。">🔊 语音讲解</button>
+          </article>
+          <article class="card axiom-card">
+            <div class="axiom-num">02</div>
+            <h3>效率合并与通分原理</h3>
+            <p>两人合作时，<strong>每天各自完成的那一份直接相加</strong>。通分的本质是把不同大小的“砖块”切成同样大的小格。</p>
+            <div class="formula-box">1/a + 1/b = (b + a) / (a × b)</div>
+            <button type="button" class="text-link speak-btn" data-speak="第二条，效率合并原理。甲一天完成 a 分之一，乙一天完成 b 分之一，合作一天就能完成它们的和，通分就是把不同份数换成统一的小格子。">🔊 语音讲解</button>
+          </article>
+          <article class="card axiom-card">
+            <div class="axiom-num">03</div>
+            <h3>进排水反向抵消</h3>
+            <p>进水管是<strong>正效率</strong>（+1/a），出水管是<strong>负效率</strong>（−1/b）。同开时，净效率 = 进水 − 排水。</p>
+            <div class="formula-box">E<sub>净</sub> = 1/a − 1/b（必须 &gt; 0 才能灌满）</div>
+            <button type="button" class="text-link speak-btn" data-speak="第三条，进排水问题里，进水是正效率，出水是负效率，同时打开时要用进水效率减去出水效率。">🔊 语音讲解</button>
+          </article>
+        </div>
+
+        <!-- 沙盒 A：施工进度模拟器 -->
+        <div class="card sandbox-card">
+          <div class="sandbox-header">
+            <div>
+              <span class="tag tag-sky">互动沙盒 A</span>
+              <h3>合作 / 接力 / 交替施工模拟器</h3>
+            </div>
+            <div class="transport-bar">
+              <button id="simPlay" class="btn btn-primary btn-sm" type="button">▶ 播放施工</button>
+              <button id="simPause" class="btn btn-ghost btn-sm" type="button">⏸ 暂停</button>
+              <button id="simReset" class="btn btn-ghost btn-sm" type="button">↺ 重置</button>
+              <label class="speed-control">倍速
+                <select id="simSpeed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="sandbox-controls">
+            <div class="control-item">
+              <label for="daysA"><span class="dot dot-a"></span>甲单干工期：<strong id="daysAVal">6</strong> 天 <small id="effAVal">(1/6 天⁻¹)</small></label>
+              <input id="daysA" type="range" min="2" max="15" step="1" value="6" />
+            </div>
+            <div class="control-item">
+              <label for="daysB"><span class="dot dot-b"></span>乙单干工期：<strong id="daysBVal">4</strong> 天 <small id="effBVal">(1/4 天⁻¹)</small></label>
+              <input id="daysB" type="range" min="2" max="15" step="1" value="4" />
+            </div>
+            <div class="control-item">
+              <label class="inline-check">
+                <input id="enableC" type="checkbox" />
+                <span class="dot dot-c"></span>加入丙队：<strong id="daysCVal">12</strong> 天
+              </label>
+              <input id="daysC" type="range" min="2" max="20" step="1" value="12" disabled />
+            </div>
+            <div class="control-item">
+              <label for="workMode">施工模式</label>
+              <select id="workMode" class="select-input">
+                <option value="together">全程合作（同时开工）</option>
+                <option value="leadThenTogether">甲先干几天，再一起合作</option>
+                <option value="alternate">按天交替施工（甲一天、乙一天）</option>
+              </select>
+            </div>
+            <div class="control-item" id="leadDaysWrap" hidden>
+              <label for="leadDays">甲先单独干：<strong id="leadDaysVal">2</strong> 天</label>
+              <input id="leadDays" type="range" min="0" max="6" step="1" value="2" />
+            </div>
+          </div>
+
+          <div class="sandbox-kpi">
+            <div class="kpi">
+              <small>当前模拟时间</small>
+              <strong id="kpiTime">0.00 天</strong>
+            </div>
+            <div class="kpi">
+              <small>已完成工作量</small>
+              <strong id="kpiWork">0.0%</strong>
+            </div>
+            <div class="kpi">
+              <small>预计完工总工期</small>
+              <strong id="kpiTotalDays">2.40 天</strong>
+            </div>
+            <div class="kpi">
+              <small>合作综合效率</small>
+              <strong id="kpiEff">5/12 天⁻¹</strong>
+            </div>
+          </div>
+
+          <div class="viz-grid">
+            <div class="viz-box">
+              <div class="viz-title">施工进度甘特图（SVG 动态条）</div>
+              <svg id="ganttSvg" viewBox="0 0 560 175" class="viz-svg" role="img" aria-label="施工进度甘特图"></svg>
+            </div>
+            <div class="viz-box">
+              <div class="viz-title">累积工程量曲线 W(t)（Canvas）</div>
+              <canvas id="workCanvas" width="560" height="220" class="viz-canvas"></canvas>
+            </div>
+            <div class="viz-box">
+              <div class="viz-title">面积切割图（通分小格 · 每格 1/LCM）</div>
+              <svg id="areaSvg" viewBox="0 0 560 140" class="viz-svg" role="img" aria-label="面积切割图"></svg>
+              <div id="areaLegend" class="viz-caption"></div>
+            </div>
+            <div class="viz-box">
+              <div class="viz-title">线段图（把“单位 1”按贡献切段）</div>
+              <svg id="segmentSvg" viewBox="0 0 560 140" class="viz-svg" role="img" aria-label="工程线段图"></svg>
+              <div id="segmentCaption" class="viz-caption"></div>
+            </div>
+          </div>
+
+          <div class="equation-panel">
+            <div class="eq-title">实时同步推导方程（动画 → 代数）</div>
+            <div id="liveEquation" class="eq-body"></div>
+          </div>
+        </div>
+
+        <!-- 沙盒 B：进排水蓄水池模拟器 -->
+        <div class="card sandbox-card">
+          <div class="sandbox-header">
+            <div>
+              <span class="tag tag-cyan">互动沙盒 B</span>
+              <h3>进排水蓄水池 · 反向抵消实验室</h3>
+            </div>
+            <div class="transport-bar">
+              <button id="poolPlay" class="btn btn-primary btn-sm" type="button">▶ 开闸演示</button>
+              <button id="poolPause" class="btn btn-ghost btn-sm" type="button">⏸ 暂停</button>
+              <button id="poolReset" class="btn btn-ghost btn-sm" type="button">↺ 清空水池</button>
+            </div>
+          </div>
+
+          <div class="sandbox-controls">
+            <div class="control-item">
+              <label for="inA"><span class="dot dot-b"></span>进水管 A 灌满需：<strong id="inAVal">4</strong> 小时</label>
+              <input id="inA" type="range" min="2" max="12" step="1" value="4" />
+            </div>
+            <div class="control-item">
+              <label class="inline-check">
+                <input id="enableOut" type="checkbox" checked />
+                <span class="dot dot-danger"></span>出水管 C 放空需：<strong id="outCVal">6</strong> 小时
+              </label>
+              <input id="outC" type="range" min="2" max="12" step="1" value="6" />
+            </div>
+            <div class="control-item">
+              <label for="initWater">初始水位：<strong id="initWaterVal">0%</strong></label>
+              <input id="initWater" type="range" min="0" max="80" step="10" value="0" />
+            </div>
+          </div>
+
+          <div class="pool-grid">
+            <div class="viz-box">
+              <div class="viz-title">动态蓄水池剖面（SVG 动画）</div>
+              <svg id="poolSvg" viewBox="0 0 420 220" class="viz-svg" role="img" aria-label="蓄水池进排水动画"></svg>
+              <div id="poolStatus" class="pool-status"></div>
+            </div>
+            <div class="viz-box">
+              <div class="viz-title">水位变化曲线 H(t)（Canvas）</div>
+              <canvas id="poolCanvas" width="460" height="220" class="viz-canvas"></canvas>
+              <div id="poolFormula" class="viz-caption"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 深挖 -->
+    <section id="deepdive" class="section alt-bg">
+      <div class="container">
+        <div class="stage-badge">第 3 步 · 深挖易错点</div>
+        <div class="section-head">
+          <h2>初中生最容易踩的 4 个“坑”</h2>
+          <p class="muted">看懂左边为什么错、右边怎么改，考试至少多拿 10 分。</p>
+        </div>
+
+        <div class="pitfall-grid">
+          <div class="card pitfall-card">
+            <h3>坑 1：把“工期相加”当成“合作工期”</h3>
+            <div class="vs-row">
+              <div class="vs-bad">
+                <span class="vs-label">✗ 常见误区</span>
+                <p>甲 6 天，乙 3 天，合作要 <code>6 + 3 = 9</code> 天。</p>
+                <small>越合作越慢？违背常识！</small>
+              </div>
+              <div class="vs-good">
+                <span class="vs-label">✓ 正确逻辑</span>
+                <p>相加的不是天数，而是<strong>效率</strong>：<code>1/6 + 1/3 = 1/2</code>，所以要 <strong>2 天</strong>。</p>
+                <small>记住口诀：天不能加，效率能加。</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pitfall-card">
+            <h3>坑 2：先干后合忘了减掉“已完成量”</h3>
+            <div class="vs-row">
+              <div class="vs-bad">
+                <span class="vs-label">✗ 常见误区</span>
+                <p>甲先干 2 天后合作，直接列 <code>1 ÷ (1/6 + 1/4)</code>。</p>
+                <small>甲前 2 天干的活被当成没干！</small>
+              </div>
+              <div class="vs-good">
+                <span class="vs-label">✓ 正确逻辑</span>
+                <p>先算剩余量：<code>1 − 2/6 = 2/3</code>，再除以合作效率：<code>(2/3) ÷ (5/12) = 1.6</code> 天，总计 <strong>3.6 天</strong>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pitfall-card">
+            <h3>坑 3：交替施工忽视“最后一棒提前完工”</h3>
+            <div class="vs-row">
+              <div class="vs-bad">
+                <span class="vs-label">✗ 常见误区</span>
+                <p>甲 5 天、乙 4 天轮流干，算周期 2 天效率 <code>9/20</code>，直接 <code>1 ÷ (9/20) × 2</code>。</p>
+                <small>会算出小数周期，忽略谁在最后一天收尾！</small>
+              </div>
+              <div class="vs-good">
+                <span class="vs-label">✓ 正确逻辑</span>
+                <p>先走完<strong>整数个周期</strong>：2 周期(4 天)完成 <code>18/20</code>，剩 <code>2/20</code> 由甲接手，只需 <code>0.5 天</code>，合计 <strong>4.5 天</strong>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pitfall-card">
+            <h3>坑 4：进排水没检查“净效率是不是正数”</h3>
+            <div class="vs-row">
+              <div class="vs-bad">
+                <span class="vs-label">✗ 常见误区</span>
+                <p>不管大小，盲目套用 <code>1 ÷ (1/a − 1/b)</code>。</p>
+                <small>若得出负数，说明排水比进水快！</small>
+              </div>
+              <div class="vs-good">
+                <span class="vs-label">✓ 正确逻辑</span>
+                <p>先比较 <code>1/a</code> 和 <code>1/b</code>。若 <code>1/a ≤ 1/b</code>，水池<strong>永远灌不满</strong>（若已有水反而会放空）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 对比 -->
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="stage-badge">第 4 步 · 解题方法对比</div>
+        <div class="section-head">
+          <h2>同一道母题，三种方法任你挑</h2>
+          <p class="muted">母题：一项工程，甲独做 12 天完成，乙独做 18 天完成。甲先做 2 天，然后甲乙合作，还要几天完成？</p>
+        </div>
+
+        <div class="method-tabs" role="tablist" aria-label="解题方法">
+          <button class="pill active" data-method="unit1" type="button">方法 1：单位“1”分数法</button>
+          <button class="pill" data-method="lcm" type="button">方法 2：最小公倍数整数法</button>
+          <button class="pill" data-method="equation" type="button">方法 3：一元一次方程法</button>
+        </div>
+
+        <div id="methodPanel" class="card method-panel"></div>
+
+        <div class="compare-table-wrap card">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>适用题型</th>
+                <th>优点</th>
+                <th>注意</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>单位“1”分数法</strong></td>
+                <td>简单合作、直求时间</td>
+                <td>最快最直接，标准教材思路</td>
+                <td>分数通分要细心</td>
+              </tr>
+              <tr>
+                <td><strong>最小公倍数法</strong></td>
+                <td>交替施工、多人复杂变化</td>
+                <td>全程整数计算，不容易算错</td>
+                <td>结尾写答别漏单位</td>
+              </tr>
+              <tr>
+                <td><strong>一元一次方程法</strong></td>
+                <td>中途请假、提前/延期、未知工期</td>
+                <td>顺着题意翻译就能列式，稳！</td>
+                <td>先写清“设谁为 x”</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ 测验 + 错题本 -->
+    <section id="quiz" class="section alt-bg">
+      <div class="container">
+        <div class="stage-badge">第 5 步 · 分层测验与错题巩固</div>
+        <div class="section-head">
+          <h2>检验你的实战力</h2>
+          <p class="muted">答错的题会自动收进“错题本”，随时回来重刷直到全部消灭。</p>
+        </div>
+
+        <div class="quiz-topbar">
+          <div class="tier-tabs" role="group" aria-label="测验难度">
+            <button class="pill active" data-tier="all">全部 9 题</button>
+            <button class="pill" data-tier="basic">基础母题</button>
+            <button class="pill" data-tier="mid">变式进阶</button>
+            <button class="pill" data-tier="hard">中考压轴</button>
+            <button class="pill pill-warn" data-tier="mistakes">错题本 (<span id="mistakeCount">0</span>)</button>
+          </div>
+          <div class="score-badge">历史最佳：<strong id="bestScore">0 / 9</strong></div>
+        </div>
+
+        <div class="card quiz-card">
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-rail"><div id="quizProgressFill" class="quiz-progress-fill"></div></div>
+            <span id="quizCounter" class="muted">1 / 9</span>
+          </div>
+          <div id="quizBody"></div>
+          <div class="quiz-nav">
+            <button id="prevQ" class="btn btn-ghost" type="button">← 上一题</button>
+            <button id="nextQ" class="btn btn-primary" type="button">下一题 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ 建议 -->
+    <section id="guide" class="section">
+      <div class="container">
+        <div class="stage-badge">第 6 步 · 实战建议与检查清单</div>
+        <div class="section-head">
+          <h2>考场 4 步稳赢清单</h2>
+          <p class="muted">每做一道工程问题，打一遍勾，准确率肉眼可见地上升。</p>
+        </div>
+
+        <div class="guide-grid">
+          <div class="card checklist-card">
+            <h3>考前必查 4 步（进度自动保存）</h3>
+            <label class="check-row"><input type="checkbox" data-check="c1" /><span><strong>定总量：</strong>没有具体数量时设为单位“1”；若有很多分数变化，优先设 LCM。</span></label>
+            <label class="check-row"><input type="checkbox" data-check="c2" /><span><strong>画线段/甘特草图：</strong>标出“谁先做、谁后做、哪天有人请假离开”。</span></label>
+            <label class="check-row"><input type="checkbox" data-check="c3" /><span><strong>列等量关系：</strong>各队完成工作量之和 = 1（进排水注意正负号）。</span></label>
+            <label class="check-row"><input type="checkbox" data-check="c4" /><span><strong>回代检验：</strong>问“还要几天”还是“一共几天”？小数是否符合交替顺序？</span></label>
+          </div>
+
+          <div class="card summary-card">
+            <h3>一句话心法</h3>
+            <p class="big-quote">“看见工程设 <strong>1</strong>，看见合作加<strong>效率</strong>，看见请假算<strong>每人各自干了几天</strong>。”</p>
+            <p class="muted">学习进度、最佳成绩、错题本和清单勾选状态都会保存在当前浏览器本地（<code>localStorage</code>），下次打开接着练！</p>
+            <div class="guide-actions">
+              <button type="button" class="btn btn-primary speak-btn" data-speak="恭喜你完成全部六个阶段的学习！记住一句话心法：看见工程设一，看见合作加效率，看见请假算每人各自干了几天。加油，数学其实超好玩！">🔊 听总结鼓励</button>
+              <button id="resetAllBtn" class="btn btn-ghost" type="button">重置学习记录</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>初中数学 · 工程问题互动学习工坊｜纯原生 HTML / SVG / Canvas 构建，零外部依赖，手机/平板/电脑开箱即用。</p>
+      <p class="muted">温馨提示：本站点仅作数学可视化自主学习辅助，请结合课本例题与老师课堂讲解巩固练习。</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
