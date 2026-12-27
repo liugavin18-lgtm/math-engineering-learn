@@ -194,10 +194,13 @@
   const leadDaysEl = el('leadDays');
   const leadDaysWrap = el('leadDaysWrap');
   const simSpeedEl = el('simSpeed');
+  const simScrubEl = el('simScrub');
+  const pauseAtTurnEl = el('pauseAtTurn');
 
   let simTime = 0;
   let simRaf = null;
   let lastTs = null;
+  let turnPaused = false;
 
   function stopSim() {
     if (simRaf !== null) {
@@ -329,11 +332,46 @@
       : `${fracStr(numSum, L)} 天⁻¹`;
 
     const col = getColors();
+    simScrubEl.max = p.totalDays.toFixed(2);
+    simScrubEl.value = simTime.toFixed(2);
+    el('simScrubLabel').textContent = `${simTime.toFixed(2)} / ${p.totalDays.toFixed(2)} 天`;
+
     renderGantt(p, col);
     renderWorkCurve(p, col);
     renderAreaGrid(p, L, col);
     renderSegmentBar(p, cur, col);
     renderEquation(p, L, numSum);
+    renderSimCaption(p, cur, L, numSum);
+  }
+
+  function renderSimCaption(p, cur, L, numSum) {
+    const cap = el('simCaption');
+    const dayNow = Math.floor(simTime + 1e-6);
+    if (simTime < 0.02) {
+      cap.textContent = '准备开工！点击“播放”慢速观看（约 3 秒 = 1 工程天），或点“+1天”逐天拆解。';
+      return;
+    }
+    if (cur.total >= 0.999) {
+      cap.textContent = `全部完工！共耗时 ${p.totalDays.toFixed(2)} 天。对照下方方程：各队完成的份额加起来刚好 = 单位 1！`;
+      return;
+    }
+    if (p.mode === 'leadThenTogether') {
+      if (simTime < p.lead - 0.02) {
+        cap.textContent = `阶段 1（甲先干）：第 ${simTime.toFixed(1)} 天，只有甲在施工，已完成 ${(cur.wa * 100).toFixed(1)}%，还剩 ${((1 - cur.total) * 100).toFixed(1)}%。`;
+      } else if (Math.abs(simTime - p.lead) < 0.06) {
+        cap.textContent = `关键转折！甲先干完 ${(p.lead / p.a * 100).toFixed(1)}%，乙队正式进场，综合效率跃升到 ${fracStr(numSum, L)} / 天！`;
+      } else {
+        cap.textContent = `阶段 2（合作追赶）：甲完成 ${(cur.wa * 100).toFixed(1)}%，乙完成 ${(cur.wb * 100).toFixed(1)}%，累计 ${(cur.total * 100).toFixed(1)}%。`;
+      }
+      return;
+    }
+    if (p.mode === 'alternate') {
+      const rates = p.useC ? ['甲队', '乙队', '丙队'] : ['甲队', '乙队'];
+      const who = rates[dayNow % rates.length];
+      cap.textContent = `交替施工第 ${dayNow + 1} 天：今天由【${who}】独自施工！当前累计完成 ${(cur.total * 100).toFixed(1)}%。`;
+      return;
+    }
+    cap.textContent = `合作第 ${simTime.toFixed(1)} 天：甲完成 ${(cur.wa * 100).toFixed(1)}%、乙完成 ${(cur.wb * 100).toFixed(1)}%${p.useC ? `、丙完成 ${(cur.wc * 100).toFixed(1)}%` : ''}，合计 ${(cur.total * 100).toFixed(1)}%。`;
   }
 
   function renderGantt(p, col) {
@@ -562,26 +600,28 @@
   function renderEquation(p, L, numSum) {
     const eStr = `1/${p.a} + 1/${p.b}${p.useC ? ` + 1/${p.c}` : ''}`;
     const eq = el('liveEquation');
+    const s1Active = simTime > 0.01 && (p.mode !== 'leadThenTogether' || simTime <= p.lead + 0.02);
+    const s2Active = simTime > 0.01 && (p.mode === 'leadThenTogether' ? simTime > p.lead + 0.02 : simTime >= p.totalDays * 0.5);
     if (p.mode === 'together') {
       eq.innerHTML = `
-        1) 设总工作量为 1，效率之和 = ${eStr} = (${L / p.a} + ${L / p.b}${p.useC ? ` + ${L / p.c}` : ''}) / ${L} = <strong>${fracStr(numSum, L)}</strong><br/>
-        2) 合作完工时间 T = 1 ÷ (${fracStr(numSum, L)}) = <strong>${L}/${numSum} ≈ ${p.totalDays.toFixed(2)} 天</strong>
+        <div class="eq-step ${s1Active && !s2Active ? 'active' : ''}">1) 设总工作量为 1，效率之和 = ${eStr} = (${L / p.a} + ${L / p.b}${p.useC ? ` + ${L / p.c}` : ''}) / ${L} = <strong>${fracStr(numSum, L)}</strong></div>
+        <div class="eq-step ${s2Active ? 'active' : ''}">2) 合作完工时间 T = 1 ÷ (${fracStr(numSum, L)}) = <strong>${L}/${numSum} ≈ ${p.totalDays.toFixed(2)} 天</strong></div>
       `;
     } else if (p.mode === 'leadThenTogether') {
       const done = p.lead / p.a;
       const rem = Math.max(0, 1 - done);
       const tRest = rem / p.eSum;
       eq.innerHTML = `
-        1) 甲先干 ${p.lead} 天完成：${p.lead}/${p.a} = ${(done * 100).toFixed(1)}%，剩余 = 1 − ${p.lead}/${p.a} = <strong>${(rem * 100).toFixed(1)}%</strong><br/>
-        2) 合作还需时间 = (${rem.toFixed(3)}) ÷ (${fracStr(numSum, L)}) = <strong>${tRest.toFixed(2)} 天</strong>，总工期 = ${p.lead} + ${tRest.toFixed(2)} = <strong>${p.totalDays.toFixed(2)} 天</strong>
+        <div class="eq-step ${s1Active ? 'active' : ''}">1) 甲先干 ${p.lead} 天完成：${p.lead}/${p.a} = ${(done * 100).toFixed(1)}%，剩余 = 1 − ${p.lead}/${p.a} = <strong>${(rem * 100).toFixed(1)}%</strong></div>
+        <div class="eq-step ${s2Active ? 'active' : ''}">2) 合作还需时间 = (${rem.toFixed(3)}) ÷ (${fracStr(numSum, L)}) = <strong>${tRest.toFixed(2)} 天</strong>，总工期 = ${p.lead} + ${tRest.toFixed(2)} = <strong>${p.totalDays.toFixed(2)} 天</strong></div>
       `;
     } else {
       const cycleLen = p.useC ? 3 : 2;
       const fullCycles = Math.floor((1 - 1e-9) / p.eSum);
       const afterFull = fullCycles * p.eSum;
       eq.innerHTML = `
-        1) 每 ${cycleLen} 天为一个循环周期，完成工作量 = ${eStr} = <strong>${fracStr(numSum, L)}</strong><br/>
-        2) 先走完 <strong>${fullCycles}</strong> 个完整周期（${fullCycles * cycleLen} 天），完成 ${(afterFull * 100).toFixed(1)}%，剩余部分按顺序收尾，总计 <strong>${p.totalDays.toFixed(2)} 天</strong>
+        <div class="eq-step ${simTime < fullCycles * cycleLen ? 'active' : ''}">1) 每 ${cycleLen} 天为一个循环周期，完成工作量 = ${eStr} = <strong>${fracStr(numSum, L)}</strong></div>
+        <div class="eq-step ${simTime >= fullCycles * cycleLen ? 'active' : ''}">2) 先走完 <strong>${fullCycles}</strong> 个完整周期（${fullCycles * cycleLen} 天），完成 ${(afterFull * 100).toFixed(1)}%，剩余部分按顺序收尾，总计 <strong>${p.totalDays.toFixed(2)} 天</strong></div>
       `;
     }
   }
@@ -589,7 +629,10 @@
   function startSim() {
     stopSim();
     const p = getSimParams();
-    if (simTime >= p.totalDays - 1e-4) simTime = 0;
+    if (simTime >= p.totalDays - 1e-4) {
+      simTime = 0;
+      turnPaused = false;
+    }
     playTone(580, 0.06);
     function tick(ts) {
       if (lastTs === null) lastTs = ts;
@@ -597,7 +640,34 @@
       lastTs = ts;
       const speed = Number(simSpeedEl.value);
       const pp = getSimParams();
-      simTime += dt * speed * 1.1;
+      const prevT = simTime;
+      // Teaching pace: ~3 seconds per simulated day at 1×
+      simTime += dt * speed * 0.35;
+
+      // Auto-pause at key turning points so students can digest
+      if (pauseAtTurnEl.checked && !turnPaused) {
+        if (pp.mode === 'leadThenTogether' && pp.lead > 0 && prevT < pp.lead && simTime >= pp.lead) {
+          simTime = pp.lead;
+          turnPaused = true;
+          renderWorkSandbox();
+          playTone(660, 0.1);
+          stopSim();
+          return;
+        }
+        if (pp.mode === 'alternate') {
+          const cycleLen = pp.useC ? 3 : 2;
+          const lastFullEnd = Math.floor((pp.totalDays - 1e-6) / cycleLen) * cycleLen;
+          if (lastFullEnd > 0 && prevT < lastFullEnd && simTime >= lastFullEnd) {
+            simTime = lastFullEnd;
+            turnPaused = true;
+            renderWorkSandbox();
+            playTone(660, 0.1);
+            stopSim();
+            return;
+          }
+        }
+      }
+
       if (simTime >= pp.totalDays) {
         simTime = pp.totalDays;
         renderWorkSandbox();
@@ -614,8 +684,31 @@
   [daysAEl, daysBEl, daysCEl, enableCEl, workModeEl, leadDaysEl].forEach(node => {
     node.addEventListener('input', () => {
       stopSim();
+      turnPaused = false;
       renderWorkSandbox();
     });
+  });
+
+  simScrubEl.addEventListener('input', () => {
+    stopSim();
+    simTime = Number(simScrubEl.value);
+    renderWorkSandbox();
+  });
+
+  el('simPrevDay').addEventListener('click', () => {
+    stopSim();
+    simTime = Math.max(0, Math.floor(simTime - 0.01));
+    turnPaused = false;
+    renderWorkSandbox();
+    playTone(460, 0.05);
+  });
+
+  el('simNextDay').addEventListener('click', () => {
+    stopSim();
+    const p = getSimParams();
+    simTime = Math.min(p.totalDays, Math.floor(simTime + 1.001));
+    renderWorkSandbox();
+    playTone(600, 0.05);
   });
 
   el('simPlay').addEventListener('click', startSim);
@@ -623,6 +716,7 @@
   el('simReset').addEventListener('click', () => {
     stopSim();
     simTime = 0;
+    turnPaused = false;
     renderWorkSandbox();
     playTone(420, 0.06);
   });
@@ -632,6 +726,8 @@
   const outCEl = el('outC');
   const enableOutEl = el('enableOut');
   const initWaterEl = el('initWater');
+  const poolSpeedEl = el('poolSpeed');
+  const poolScrubEl = el('poolScrub');
 
   let poolTime = 0;
   let poolRaf = null;
@@ -678,7 +774,13 @@
     el('initWaterVal').textContent = `${Math.round(p.h0 * 100)}%`;
 
     poolTime = Math.min(poolTime, p.endT);
+    poolScrubEl.max = p.endT.toFixed(2);
+    poolScrubEl.value = poolTime.toFixed(2);
+    el('poolScrubLabel').textContent = `${poolTime.toFixed(2)} / ${p.endT.toFixed(2)} 小时`;
     const hNow = Math.max(0, Math.min(1, p.h0 + p.net * poolTime));
+    el('poolCaption').textContent = poolTime < 0.02
+      ? '准备开闸！点“开闸”慢速观看（约 2.5 秒 = 1 小时），或点“+1h”逐小时看水位变化。'
+      : `第 ${poolTime.toFixed(2)} 小时：进水累计 +${(poolTime * p.eIn * 100).toFixed(1)}%${p.useOut ? `，排水累计 −${(poolTime * p.eOut * 100).toFixed(1)}%` : ''}，当前水位 ${(hNow * 100).toFixed(1)}%。`;
     const col = getColors();
 
     // SVG tank
@@ -762,7 +864,8 @@
       const dt = (ts - poolLastTs) / 1000;
       poolLastTs = ts;
       const pp = getPoolParams();
-      poolTime += dt * 1.4;
+      const speed = Number(poolSpeedEl.value);
+      poolTime += dt * speed * 0.4;
       if (poolTime >= pp.endT) {
         poolTime = pp.endT;
         renderPoolSandbox();
@@ -781,6 +884,27 @@
       poolTime = 0;
       renderPoolSandbox();
     });
+  });
+
+  poolScrubEl.addEventListener('input', () => {
+    stopPool();
+    poolTime = Number(poolScrubEl.value);
+    renderPoolSandbox();
+  });
+
+  el('poolPrevHr').addEventListener('click', () => {
+    stopPool();
+    poolTime = Math.max(0, Math.floor(poolTime - 0.01));
+    renderPoolSandbox();
+    playTone(460, 0.05);
+  });
+
+  el('poolNextHr').addEventListener('click', () => {
+    stopPool();
+    const p = getPoolParams();
+    poolTime = Math.min(p.endT, Math.floor(poolTime + 1.001));
+    renderPoolSandbox();
+    playTone(600, 0.05);
   });
 
   el('poolPlay').addEventListener('click', startPool);

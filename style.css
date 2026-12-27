@@ -677,7 +677,50 @@ body {
 .eq-body {
   font-family: "JetBrains Mono", "Noto Sans SC", monospace;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.85;
+}
+
+.eq-step {
+  padding: 5px 9px;
+  border-radius: 8px;
+  transition: background 0.25s, color 0.25s;
+}
+
+.eq-step.active {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--primary);
+  font-weight: 600;
+}
+
+.timeline-bar {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.timeline-bar label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.timeline-bar input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.teacher-caption {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--team-c) 12%, transparent);
+  border-left: 4px solid var(--team-c);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .pool-grid {

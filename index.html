@@ -139,16 +139,22 @@
               <h3>合作 / 接力 / 交替施工模拟器</h3>
             </div>
             <div class="transport-bar">
-              <button id="simPlay" class="btn btn-primary btn-sm" type="button">▶ 播放施工</button>
+              <button id="simPlay" class="btn btn-primary btn-sm" type="button">▶ 播放</button>
               <button id="simPause" class="btn btn-ghost btn-sm" type="button">⏸ 暂停</button>
+              <button id="simPrevDay" class="btn btn-ghost btn-sm" type="button">⏮ −1天</button>
+              <button id="simNextDay" class="btn btn-ghost btn-sm" type="button">⏭ +1天</button>
               <button id="simReset" class="btn btn-ghost btn-sm" type="button">↺ 重置</button>
               <label class="speed-control">倍速
                 <select id="simSpeed">
-                  <option value="0.5">0.5×</option>
-                  <option value="1" selected>1×</option>
-                  <option value="2">2×</option>
-                  <option value="4">4×</option>
+                  <option value="0.25">0.25× 精讲</option>
+                  <option value="0.5">0.5× 慢速</option>
+                  <option value="1" selected>1× 教学</option>
+                  <option value="2">2× 预览</option>
                 </select>
+              </label>
+              <label class="inline-check speed-control" title="在乙队加入或最后收尾前自动停顿提醒">
+                <input id="pauseAtTurn" type="checkbox" checked />
+                转折点定格
               </label>
             </div>
           </div>
@@ -202,6 +208,13 @@
             </div>
           </div>
 
+          <div class="timeline-bar">
+            <label for="simScrub">时间轴拖动精看：<strong id="simScrubLabel">0.00 / 2.40 天</strong></label>
+            <input id="simScrub" type="range" min="0" max="2.4" step="0.01" value="0" />
+          </div>
+
+          <div id="simCaption" class="teacher-caption">点击“播放”或“+1天”，一步步看清每一队完成了多少、方程是怎么推出来的。</div>
+
           <div class="viz-grid">
             <div class="viz-box">
               <div class="viz-title">施工进度甘特图（SVG 动态条）</div>
@@ -237,9 +250,18 @@
               <h3>进排水蓄水池 · 反向抵消实验室</h3>
             </div>
             <div class="transport-bar">
-              <button id="poolPlay" class="btn btn-primary btn-sm" type="button">▶ 开闸演示</button>
+              <button id="poolPlay" class="btn btn-primary btn-sm" type="button">▶ 开闸</button>
               <button id="poolPause" class="btn btn-ghost btn-sm" type="button">⏸ 暂停</button>
-              <button id="poolReset" class="btn btn-ghost btn-sm" type="button">↺ 清空水池</button>
+              <button id="poolPrevHr" class="btn btn-ghost btn-sm" type="button">⏮ −1h</button>
+              <button id="poolNextHr" class="btn btn-ghost btn-sm" type="button">⏭ +1h</button>
+              <button id="poolReset" class="btn btn-ghost btn-sm" type="button">↺ 清空</button>
+              <label class="speed-control">倍速
+                <select id="poolSpeed">
+                  <option value="0.5">0.5× 慢速</option>
+                  <option value="1" selected>1× 教学</option>
+                  <option value="2">2× 预览</option>
+                </select>
+              </label>
             </div>
           </div>
 
@@ -260,6 +282,13 @@
               <input id="initWater" type="range" min="0" max="80" step="10" value="0" />
             </div>
           </div>
+
+          <div class="timeline-bar">
+            <label for="poolScrub">水位时间轴：<strong id="poolScrubLabel">0.00 / 12.00 小时</strong></label>
+            <input id="poolScrub" type="range" min="0" max="12" step="0.05" value="0" />
+          </div>
+
+          <div id="poolCaption" class="teacher-caption">打开进水管与出水管，观察每一小时水位净变化多少。</div>
 
           <div class="pool-grid">
             <div class="viz-box">
